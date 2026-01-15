@@ -1,0 +1,29 @@
+{% extends 'habit/base.html' %}
+{% block title %}Meus Hábitos{% endblock %}
+{% block content %}
+<h1>Meus Hábitos</h1>
+<a href="{% url 'habit:create' %}" class="btn btn-primary mb-3">Novo Hábito</a>
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Nome</th>
+            <th>Dificuldade</th>
+            <th>Pontos</th>
+            <th>Ações</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for habit in habits %}
+        <tr>
+            <td>{{ habit.name }}</td>
+            <td>{{ habit.get_difficulty_display }}</td>
+            <td>{{ habit.points }}</td>
+            <td>
+                <a href="{% url 'habit:update' habit.id %}" class="btn btn-sm btn-warning">Editar</a>
+                <a href="{% url 'habit:delete' habit.id %}" class="btn btn-sm btn-danger">Excluir</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

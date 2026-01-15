@@ -1,0 +1,734 @@
+{% extends "users/base_auth.html" %}
+{% block title %}Cadastrar · HabitStreak{% endblock %}
+
+{% block extra_head %}
+<style>
+/* ================= REGISTER SPECIFIC STYLES ================= */
+.auth-container {
+    max-width: min(440px, 90vw);
+}
+
+/* ================= PASSWORD STRENGTH ================= */
+.password-strength {
+    margin-top: 0.75rem;
+}
+
+.strength-meter {
+    height: 4px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-bottom: 0.5rem;
+}
+
+.strength-fill {
+    height: 100%;
+    width: 0%;
+    transition: all 0.4s ease;
+    border-radius: 2px;
+}
+
+.strength-fill.weak {
+    width: 33%;
+    background: linear-gradient(90deg, #ef4444, #f87171);
+}
+
+.strength-fill.medium {
+    width: 66%;
+    background: linear-gradient(90deg, #f59e0b, #fbbf24);
+}
+
+.strength-fill.strong {
+    width: 100%;
+    background: linear-gradient(90deg, #10b981, #34d399);
+}
+
+.strength-text {
+    font-size: 0.8rem;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.strength-label {
+    font-weight: 500;
+    transition: color 0.3s ease;
+}
+
+.strength-label.weak { color: #ef4444; }
+.strength-label.medium { color: #f59e0b; }
+.strength-label.strong { color: #10b981; }
+
+/* ================= PASSWORD HINTS ================= */
+.password-hints {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--auth-border);
+    border-radius: 12px;
+    padding: 1rem;
+    margin-top: 1rem;
+}
+
+.hint-title {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--muted);
+    margin-bottom: 0.75rem;
+}
+
+.hint-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.hint-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 0.5rem;
+}
+
+.hint-item::before {
+    content: '•';
+    color: var(--muted);
+    font-size: 1.2rem;
+}
+
+.hint-item.valid {
+    color: #10b981;
+}
+
+.hint-item.valid::before {
+    content: '✓';
+    color: #10b981;
+}
+
+/* ================= PASSWORD MATCH ================= */
+.match-indicator {
+    margin-top: 0.5rem;
+    font-size: 0.8rem;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.match-indicator.matching {
+    color: #10b981;
+    opacity: 1;
+}
+
+.match-indicator.not-matching {
+    color: #ef4444;
+    opacity: 1;
+}
+
+.match-indicator::before {
+    font-size: 0.9rem;
+}
+
+.match-indicator.matching::before {
+    content: '✓';
+}
+
+.match-indicator.not-matching::before {
+    content: '✗';
+}
+
+/* ================= PASSWORD TOGGLE ================= */
+.password-toggle {
+    position: absolute;
+    right: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    padding: 0.25rem;
+    font-size: 1rem;
+    z-index: 2;
+    transition: color 0.2s ease;
+}
+
+.password-toggle:hover {
+    color: var(--accent);
+}
+
+/* ================= TERMS AGREEMENT ================= */
+.terms-agreement {
+    margin-top: 1.5rem;
+    padding: 1rem;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--auth-border);
+    border-radius: 12px;
+}
+
+.terms-text {
+    font-size: 0.85rem;
+    color: var(--muted);
+    line-height: 1.5;
+}
+
+.terms-link {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.terms-link:hover {
+    text-decoration: underline;
+}
+
+/* ================= FORM HINTS ================= */
+.form-hint {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-top: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.form-hint::before {
+    content: '💡';
+    font-size: 0.9rem;
+}
+
+/* ================= LOADING STATE ================= */
+.auth-button.loading {
+    position: relative;
+    color: transparent;
+}
+
+.auth-button.loading::after {
+    content: '';
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-top-color: #022c22;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+/* ================= SOCIAL BUTTON ================= */
+.social-signup {
+    margin-top: 1.5rem;
+}
+
+.social-button {
+    width: 100%;
+    padding: 0.875rem 1rem;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--auth-border);
+    border-radius: var(--auth-radius-md);
+    color: var(--text);
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+}
+
+.social-button:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.2);
+    transform: translateY(-1px);
+}
+
+.social-button:active {
+    transform: translateY(0);
+}
+
+.social-button i {
+    font-size: 1.1rem;
+}
+
+.form-divider {
+    display: flex;
+    align-items: center;
+    margin: 1.5rem 0;
+    color: var(--muted);
+    font-size: 0.85rem;
+}
+
+.form-divider::before,
+.form-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--auth-border);
+}
+
+.form-divider span {
+    padding: 0 1rem;
+}
+
+/* ================= ANIMATIONS ================= */
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* ================= RESPONSIVE ================= */
+@media (max-width: 480px) {
+    .password-hints {
+        padding: 0.75rem;
+    }
+    
+    .terms-agreement {
+        padding: 0.75rem;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<main class="auth-page" role="main">
+    <div class="auth-container">
+        
+        <!-- Brand Section -->
+        <header class="auth-brand">
+            <h1 class="brand-title">
+                HabitStreak
+            </h1>
+            <p class="brand-subtitle">
+                Comece sua jornada de hábitos. Sua transformação começa aqui.
+            </p>
+        </header>
+
+        <!-- Auth Card -->
+        <article class="auth-card">
+            <header class="auth-header">
+                <h1>Criar Nova Conta</h1>
+                <p>Preencha os dados abaixo para começar</p>
+            </header>
+
+            <form method="post" novalidate class="auth-form" id="registerForm">
+                {% csrf_token %}
+
+                <!-- Non-field errors -->
+                {% if form.non_field_errors %}
+                <div class="form-error" role="alert">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    {{ form.non_field_errors }}
+                </div>
+                {% endif %}
+
+                <!-- Username field -->
+                <div class="form-group">
+                    <input 
+                        type="text" 
+                        name="username" 
+                        id="username"
+                        class="form-input {% if form.username.errors %}error{% endif %}"
+                        required
+                        aria-required="true"
+                        placeholder=" "
+                        autocomplete="username"
+                        autocorrect="off"
+                        autocapitalize="none"
+                        spellcheck="false"
+                        value="{% if form.username.value %}{{ form.username.value }}{% endif %}"
+                    >
+                    <label for="username" class="form-label">
+                        Nome de usuário
+                    </label>
+                    {% if form.username.errors %}
+                    <div class="error-message">
+                        {{ form.username.errors.0 }}
+                    </div>
+                    {% endif %}
+                    <div class="form-hint">
+                        Escolha um nome único para sua conta
+                    </div>
+                </div>
+
+                <!-- Email field -->
+                <div class="form-group">
+                    <input 
+                        type="email" 
+                        name="email" 
+                        id="email"
+                        class="form-input {% if form.email.errors %}error{% endif %}"
+                        required
+                        aria-required="true"
+                        placeholder=" "
+                        autocomplete="email"
+                        autocorrect="off"
+                        autocapitalize="none"
+                        value="{% if form.email.value %}{{ form.email.value }}{% endif %}"
+                    >
+                    <label for="email" class="form-label">
+                        Email
+                    </label>
+                    {% if form.email.errors %}
+                    <div class="error-message">
+                        {{ form.email.errors.0 }}
+                    </div>
+                    {% endif %}
+                    <div class="form-hint">
+                        Usaremos para login e notificações
+                    </div>
+                </div>
+
+                <!-- Password 1 field -->
+                <div class="form-group">
+                    <input 
+                        type="password" 
+                        name="password1" 
+                        id="password1"
+                        class="form-input {% if form.password1.errors %}error{% endif %}"
+                        required
+                        aria-required="true"
+                        placeholder=" "
+                        autocomplete="new-password"
+                    >
+                    <label for="password1" class="form-label">
+                        Senha
+                    </label>
+                    <button type="button" class="password-toggle" id="togglePassword1" aria-label="Mostrar senha">
+                        👁️
+                    </button>
+                    
+                    <!-- Password strength meter -->
+                    <div class="password-strength">
+                        <div class="strength-meter">
+                            <div class="strength-fill" id="strengthFill"></div>
+                        </div>
+                        <div class="strength-text">
+                            <span class="strength-label" id="strengthLabel">Força da senha</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Password hints -->
+                    <div class="password-hints" id="passwordHints">
+                        <div class="hint-title">Requisitos mínimos:</div>
+                        <ul class="hint-list">
+                            <li class="hint-item" id="hintLength">Pelo menos 8 caracteres</li>
+                            <li class="hint-item" id="hintUpper">Uma letra maiúscula</li>
+                            <li class="hint-item" id="hintLower">Uma letra minúscula</li>
+                            <li class="hint-item" id="hintNumber">Um número</li>
+                        </ul>
+                    </div>
+                    
+                    {% if form.password1.errors %}
+                    <div class="error-message">
+                        {{ form.password1.errors.0 }}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Password 2 field -->
+                <div class="form-group">
+                    <input 
+                        type="password" 
+                        name="password2" 
+                        id="password2"
+                        class="form-input {% if form.password2.errors %}error{% endif %}"
+                        required
+                        aria-required="true"
+                        placeholder=" "
+                        autocomplete="new-password"
+                    >
+                    <label for="password2" class="form-label">
+                        Confirmar senha
+                    </label>
+                    <button type="button" class="password-toggle" id="togglePassword2" aria-label="Mostrar senha">
+                        👁️
+                    </button>
+                    
+                    <!-- Password match indicator -->
+                    <div class="match-indicator" id="passwordMatch"></div>
+                    
+                    {% if form.password2.errors %}
+                    <div class="error-message">
+                        {{ form.password2.errors.0 }}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Terms agreement -->
+                <div class="terms-agreement">
+                    <p class="terms-text">
+                        Ao criar sua conta, você concorda com nossos 
+                        <a href="#" class="terms-link" onclick="event.preventDefault(); alert('Termos de Serviço - Em desenvolvimento');">Termos de Serviço</a> e 
+                        <a href="#" class="terms-link" onclick="event.preventDefault(); alert('Política de Privacidade - Em desenvolvimento');">Política de Privacidade</a>.
+                    </p>
+                </div>
+
+                <!-- Submit button -->
+                <button type="submit" class="auth-button" id="submitButton">
+                    Criar Conta
+                </button>
+            </form>
+
+            <!-- Divider -->
+            <div class="form-divider">
+                <span>ou</span>
+            </div>
+
+            <!-- Social signup (optional) -->
+            <div class="social-signup">
+                <button type="button" class="social-button" onclick="alert('Integração Google em desenvolvimento')">
+                    <i class="bi bi-google"></i>
+                    Continuar com Google
+                </button>
+            </div>
+        </article>
+
+        <!-- Footer -->
+        <footer class="auth-footer">
+            <p>
+                Já tem uma conta?
+                <!-- CORREÇÃO AQUI: usando 'users:login' da sua URL config -->
+                <a href="{% url 'users:login' %}" class="auth-link">
+                    Fazer login
+                </a>
+            </p>
+        </footer>
+
+    </div>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('registerForm');
+    const submitButton = document.getElementById('submitButton');
+    const password1 = document.getElementById('password1');
+    const password2 = document.getElementById('password2');
+    const strengthFill = document.getElementById('strengthFill');
+    const strengthLabel = document.getElementById('strengthLabel');
+    const passwordMatch = document.getElementById('passwordMatch');
+    
+    // Elements for password hints
+    const hintElements = {
+        length: document.getElementById('hintLength'),
+        upper: document.getElementById('hintUpper'),
+        lower: document.getElementById('hintLower'),
+        number: document.getElementById('hintNumber')
+    };
+    
+    // Password strength calculation
+    password1.addEventListener('input', function() {
+        const password = this.value;
+        const strength = calculatePasswordStrength(password);
+        
+        // Update strength meter
+        strengthFill.className = 'strength-fill ' + strength.level;
+        strengthLabel.textContent = strength.text;
+        strengthLabel.className = 'strength-label ' + strength.level;
+        
+        // Update password hints
+        updatePasswordHints(password);
+        
+        // Validate password match
+        validatePasswordMatch();
+    });
+    
+    // Password match validation
+    password2.addEventListener('input', validatePasswordMatch);
+    
+    function validatePasswordMatch() {
+        if (!password1.value || !password2.value) {
+            passwordMatch.className = 'match-indicator';
+            passwordMatch.textContent = '';
+            return;
+        }
+        
+        if (password1.value === password2.value) {
+            passwordMatch.className = 'match-indicator matching';
+            passwordMatch.textContent = 'Senhas correspondem';
+            password2.classList.remove('error');
+        } else {
+            passwordMatch.className = 'match-indicator not-matching';
+            passwordMatch.textContent = 'Senhas não correspondem';
+            password2.classList.add('error');
+        }
+    }
+    
+    // Calculate password strength
+    function calculatePasswordStrength(password) {
+        let score = 0;
+        
+        // Length check
+        if (password.length >= 8) score++;
+        if (password.length >= 12) score++;
+        
+        // Character variety
+        if (/[A-Z]/.test(password)) score++;
+        if (/[a-z]/.test(password)) score++;
+        if (/[0-9]/.test(password)) score++;
+        if (/[^A-Za-z0-9]/.test(password)) score++;
+        
+        // Determine level
+        if (score <= 2) {
+            return { level: 'weak', text: 'Fraca' };
+        } else if (score <= 4) {
+            return { level: 'medium', text: 'Média' };
+        } else {
+            return { level: 'strong', text: 'Forte' };
+        }
+    }
+    
+    // Update password hints
+    function updatePasswordHints(password) {
+        // Length
+        if (password.length >= 8) {
+            hintElements.length.classList.add('valid');
+        } else {
+            hintElements.length.classList.remove('valid');
+        }
+        
+        // Uppercase
+        if (/[A-Z]/.test(password)) {
+            hintElements.upper.classList.add('valid');
+        } else {
+            hintElements.upper.classList.remove('valid');
+        }
+        
+        // Lowercase
+        if (/[a-z]/.test(password)) {
+            hintElements.lower.classList.add('valid');
+        } else {
+            hintElements.lower.classList.remove('valid');
+        }
+        
+        // Number
+        if (/[0-9]/.test(password)) {
+            hintElements.number.classList.add('valid');
+        } else {
+            hintElements.number.classList.remove('valid');
+        }
+    }
+    
+    // Password toggle visibility
+    document.querySelectorAll('.password-toggle').forEach(button => {
+        button.addEventListener('click', function() {
+            const targetId = this.id === 'togglePassword1' ? 'password1' : 'password2';
+            const targetInput = document.getElementById(targetId);
+            
+            if (targetInput.type === 'password') {
+                targetInput.type = 'text';
+                this.innerHTML = '🙈';
+                this.setAttribute('aria-label', 'Ocultar senha');
+            } else {
+                targetInput.type = 'password';
+                this.innerHTML = '👁️';
+                this.setAttribute('aria-label', 'Mostrar senha');
+            }
+        });
+    });
+    
+    // Form validation
+    const inputs = form.querySelectorAll('.form-input[required]');
+    inputs.forEach(input => {
+        input.addEventListener('blur', function() {
+            validateField(this);
+        });
+        
+        input.addEventListener('input', function() {
+            if (this.classList.contains('error')) {
+                this.classList.remove('error');
+                const errorMsg = this.parentElement.querySelector('.error-message');
+                if (errorMsg) errorMsg.style.opacity = '0';
+            }
+        });
+    });
+    
+    function validateField(field) {
+        if (!field.checkValidity() && field.value.trim() !== '') {
+            field.classList.add('error');
+            return false;
+        }
+        return true;
+    }
+    
+    // Form submission
+    form.addEventListener('submit', function(e) {
+        let isValid = true;
+        
+        // Validate required fields
+        inputs.forEach(input => {
+            if (!validateField(input)) {
+                isValid = false;
+            }
+        });
+        
+        // Validate password match
+        if (password1.value !== password2.value) {
+            password2.classList.add('error');
+            isValid = false;
+            
+            // Ensure match indicator shows error
+            passwordMatch.className = 'match-indicator not-matching';
+            passwordMatch.textContent = 'Senhas não correspondem';
+        }
+        
+        // Validate password strength
+        const strength = calculatePasswordStrength(password1.value);
+        if (strength.level === 'weak') {
+            password1.classList.add('error');
+            isValid = false;
+        }
+        
+        if (!isValid) {
+            e.preventDefault();
+            
+            // Scroll to first error
+            const firstError = form.querySelector('.error');
+            if (firstError) {
+                firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                firstError.focus();
+            }
+        } else {
+            // Show loading state
+            submitButton.classList.add('loading');
+            submitButton.disabled = true;
+            submitButton.innerHTML = '';
+            
+            // Add loading spinner
+            const spinner = document.createElement('span');
+            spinner.style.cssText = `
+                width: 20px;
+                height: 20px;
+                border: 2px solid rgba(255, 255, 255, 0.3);
+                border-top-color: #022c22;
+                border-radius: 50%;
+                animation: spin 0.8s linear infinite;
+                display: inline-block;
+            `;
+            submitButton.appendChild(spinner);
+        }
+    });
+    
+    // Add spin animation to head
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    `;
+    document.head.appendChild(style);
+    
+    // Auto-focus first field
+    setTimeout(() => {
+        document.getElementById('username')?.focus();
+    }, 300);
+});
+</script>
+{% endblock %}

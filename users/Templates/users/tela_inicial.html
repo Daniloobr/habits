@@ -1,0 +1,1317 @@
+{% extends "users/base.html" %}
+{% load static %}
+
+{% block title %}Dashboard | HabitStreak Pro{% endblock %}
+
+{% block extra_head %}
+<style>
+/* ================= VARIÁVEIS GLOBAIS ================= */
+:root {
+    /* Cores Principais */
+    --primary: #7c3aed;
+    --primary-light: #8b5cf6;
+    --primary-dark: #6d28d9;
+    --primary-gradient: linear-gradient(135deg, #7c3aed 0%, #8b5cf6 100%);
+    --primary-glow: 0 8px 32px rgba(124, 58, 237, 0.25);
+    
+    /* Cores de Sucesso */
+    --success: #10b981;
+    --success-light: rgba(16, 185, 129, 0.1);
+    --warning: #f59e0b;
+    --warning-light: rgba(245, 158, 11, 0.1);
+    
+    /* Background Layers */
+    --bg-primary: #0f172a;
+    --bg-secondary: #1e293b;
+    --bg-tertiary: #334155;
+    --bg-card: rgba(30, 41, 59, 0.7);
+    --bg-glass: rgba(30, 41, 59, 0.5);
+    --bg-overlay: rgba(15, 23, 42, 0.95);
+    
+    /* Texto */
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --text-tertiary: #64748b;
+    
+    /* Borders & Effects */
+    --border-light: rgba(148, 163, 184, 0.1);
+    --border-medium: rgba(148, 163, 184, 0.2);
+    --shadow-xl: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    --shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+    --shadow-glow: 0 0 60px rgba(124, 58, 237, 0.15);
+    
+    /* Animações */
+    --transition-smooth: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-bounce: all 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    
+    /* Glassmorphism */
+    --glass-bg: rgba(30, 41, 59, 0.7);
+    --glass-border: rgba(255, 255, 255, 0.08);
+    --glass-blur: blur(16px);
+}
+
+/* ================= ANIMAÇÕES GLOBAIS ================= */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes float {
+    0%, 100% {
+        transform: translateY(0) rotate(0deg);
+    }
+    50% {
+        transform: translateY(-10px) rotate(3deg);
+    }
+}
+
+@keyframes pulse {
+    0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+    50% {
+        opacity: 0.8;
+        transform: scale(1.05);
+    }
+}
+
+@keyframes shimmer {
+    0% {
+        background-position: -1000px 0;
+    }
+    100% {
+        background-position: 1000px 0;
+    }
+}
+
+@keyframes gradientShift {
+    0% {
+        background-position: 0% 50%;
+    }
+    50% {
+        background-position: 100% 50%;
+    }
+    100% {
+        background-position: 0% 50%;
+    }
+}
+
+/* ================= LAYOUT BASE ================= */
+.dashboard-premium {
+    min-height: 100vh;
+    background: var(--bg-primary);
+    background-image: 
+        radial-gradient(at 40% 20%, rgba(124, 58, 237, 0.1) 0px, transparent 50%),
+        radial-gradient(at 80% 0%, rgba(139, 92, 246, 0.15) 0px, transparent 50%),
+        radial-gradient(at 0% 50%, rgba(30, 41, 59, 0.3) 0px, transparent 50%);
+    animation: fadeInUp 0.8s ease-out;
+}
+
+/* ================= HEADER PREMIUM ================= */
+.dashboard-header {
+    padding: 48px 0 64px;
+    position: relative;
+    overflow: hidden;
+}
+
+.dashboard-header::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 400px;
+    background: linear-gradient(180deg, 
+        rgba(124, 58, 237, 0.15) 0%,
+        transparent 100%);
+    z-index: 0;
+    pointer-events: none;
+}
+
+.header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    position: relative;
+    z-index: 1;
+}
+
+.greeting-section h1 {
+    font-size: 3.5rem;
+    font-weight: 800;
+    margin-bottom: 12px;
+    background: linear-gradient(135deg, var(--text-primary) 0%, #c4b5fd 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: fadeInUp 0.8s ease-out 0.1s both;
+}
+
+.greeting-subtitle {
+    color: var(--text-secondary);
+    font-size: 1.125rem;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    animation: fadeInUp 0.8s ease-out 0.2s both;
+}
+
+.greeting-subtitle::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    background: var(--success);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+}
+
+.date-display {
+    color: var(--text-tertiary);
+    font-size: 0.95rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    animation: fadeInUp 0.8s ease-out 0.3s both;
+}
+
+/* ================= PROFILE CARD PREMIUM ================= */
+.profile-card-premium {
+    background: var(--bg-glass);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border);
+    border-radius: 24px;
+    padding: 20px;
+    min-width: 280px;
+    transition: var(--transition-smooth);
+    animation: fadeInUp 0.8s ease-out 0.4s both;
+    position: relative;
+    overflow: hidden;
+}
+
+.profile-card-premium::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, 
+        rgba(124, 58, 237, 0.1) 0%,
+        rgba(139, 92, 246, 0.05) 100%);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    pointer-events: none;
+}
+
+.profile-card-premium:hover::before {
+    opacity: 1;
+}
+
+.profile-card-premium:hover {
+    transform: translateY(-4px);
+    border-color: rgba(139, 92, 246, 0.3);
+    box-shadow: var(--shadow-lg), var(--shadow-glow);
+}
+
+.profile-content {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    position: relative;
+    z-index: 1;
+}
+
+.profile-avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+    background: var(--primary-gradient);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 1.25rem;
+    color: white;
+    position: relative;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.profile-avatar::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(45deg, 
+        transparent 30%, 
+        rgba(255, 255, 255, 0.2) 50%,
+        transparent 70%);
+    animation: shimmer 3s infinite;
+}
+
+.profile-info {
+    flex: 1;
+}
+
+.profile-name {
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+    font-size: 1rem;
+}
+
+.profile-status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+}
+
+.status-indicator {
+    width: 8px;
+    height: 8px;
+    background: var(--success);
+    border-radius: 50%;
+    position: relative;
+}
+
+.status-indicator::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    background: var(--success);
+    opacity: 0.3;
+    animation: pulse 2s infinite;
+}
+
+.profile-action {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-light);
+}
+
+.view-profile-btn {
+    width: 100%;
+    padding: 10px 16px;
+    background: rgba(124, 58, 237, 0.1);
+    border: 1px solid rgba(124, 58, 237, 0.2);
+    border-radius: 12px;
+    color: var(--primary-light);
+    font-size: 0.85rem;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: var(--transition-smooth);
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.view-profile-btn:hover {
+    background: rgba(124, 58, 237, 0.2);
+    border-color: rgba(124, 58, 237, 0.4);
+    transform: translateY(-2px);
+}
+
+/* ================= KPI GRID PREMIUM ================= */
+.kpi-grid-premium {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 24px;
+    margin-bottom: 72px;
+}
+
+.kpi-card-premium {
+    background: var(--bg-card);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--border-light);
+    border-radius: 24px;
+    padding: 32px;
+    transition: var(--transition-smooth);
+    position: relative;
+    overflow: hidden;
+    animation: fadeInUp 0.8s ease-out;
+}
+
+.kpi-card-premium::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: var(--primary-gradient);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+}
+
+.kpi-card-premium:hover::before {
+    opacity: 1;
+}
+
+.kpi-card-premium:hover {
+    transform: translateY(-8px);
+    border-color: var(--border-medium);
+    box-shadow: var(--shadow-xl), var(--shadow-glow);
+}
+
+.kpi-card-premium a {
+    text-decoration: none;
+    color: inherit;
+}
+
+.kpi-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: 600;
+}
+
+.kpi-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--primary-gradient);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.2rem;
+}
+
+.kpi-value {
+    font-size: 4rem;
+    font-weight: 800;
+    line-height: 1;
+    margin-bottom: 16px;
+    background: linear-gradient(135deg, var(--text-primary) 30%, var(--primary-light) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    background-size: 200% auto;
+    animation: gradientShift 3s ease infinite;
+}
+
+.kpi-subtitle {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.kpi-trend {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    padding: 6px 12px;
+    border-radius: 20px;
+    background: var(--success-light);
+    color: var(--success);
+}
+
+.trend-up {
+    background: var(--success-light);
+    color: var(--success);
+}
+
+.trend-neutral {
+    background: var(--warning-light);
+    color: var(--warning);
+}
+
+/* ================= HEATMAP PREMIUM ================= */
+.heatmap-section-premium {
+    background: var(--bg-card);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--border-light);
+    border-radius: 24px;
+    padding: 40px;
+    margin-bottom: 72px;
+    animation: fadeInUp 0.8s ease-out 0.2s both;
+}
+
+.heatmap-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 40px;
+}
+
+.heatmap-title {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 8px;
+}
+
+.heatmap-subtitle {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    max-width: 400px;
+}
+
+.stats-badge {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.stat-item {
+    text-align: right;
+}
+
+.stat-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    display: block;
+}
+
+.stat-label {
+    font-size: 0.8rem;
+    color: var(--text-tertiary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.heatmap-container {
+    margin-bottom: 32px;
+    overflow-x: auto;
+    padding-bottom: 16px;
+}
+
+.heatmap-grid {
+    display: flex;
+    gap: 8px;
+    min-width: max-content;
+}
+
+.heatmap-week {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.heatmap-day {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    position: relative;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background: var(--bg-tertiary);
+}
+
+.heatmap-day:hover {
+    transform: scale(1.3);
+    z-index: 10;
+    box-shadow: 0 0 0 2px var(--primary);
+}
+
+.heatmap-day.lvl-1 { background: #1e3a8a; }
+.heatmap-day.lvl-2 { background: #1d4ed8; }
+.heatmap-day.lvl-3 { background: #3b82f6; }
+.heatmap-day.lvl-4 { background: #60a5fa; }
+.heatmap-day.lvl-5 { background: #93c5fd; }
+
+.heatmap-day.today {
+    border: 2px solid var(--success);
+    box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.3);
+}
+
+.heatmap-legend {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+}
+
+.legend-scale {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.legend-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+/* ================= DAY STATUS PREMIUM ================= */
+.day-status-premium {
+    background: var(--bg-card);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--border-light);
+    border-radius: 24px;
+    padding: 40px;
+    position: relative;
+    overflow: hidden;
+    animation: fadeInUp 0.8s ease-out 0.3s both;
+}
+
+.day-status-premium::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(45deg, 
+        transparent 40%, 
+        rgba(124, 58, 237, 0.05) 100%);
+    pointer-events: none;
+}
+
+.status-content {
+    position: relative;
+    z-index: 1;
+}
+
+.status-icon {
+    width: 72px;
+    height: 72px;
+    border-radius: 20px;
+    background: var(--primary-gradient);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    margin-bottom: 24px;
+    animation: float 3s ease-in-out infinite;
+}
+
+.status-title {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 16px;
+    color: var(--text-primary);
+}
+
+.status-message {
+    color: var(--text-secondary);
+    font-size: 1.125rem;
+    line-height: 1.6;
+    max-width: 560px;
+}
+
+.highlight {
+    color: var(--primary-light);
+    font-weight: 600;
+}
+
+.cta-actions {
+    display: flex;
+    gap: 16px;
+    margin-top: 32px;
+}
+
+.cta-btn {
+    padding: 14px 28px;
+    border-radius: 16px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    text-decoration: none;
+    transition: var(--transition-smooth);
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.cta-btn-primary {
+    background: var(--primary-gradient);
+    color: white;
+    box-shadow: var(--primary-glow);
+}
+
+.cta-btn-primary:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 40px rgba(124, 58, 237, 0.35);
+}
+
+.cta-btn-secondary {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border-light);
+    color: var(--text-primary);
+}
+
+.cta-btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: var(--border-medium);
+    transform: translateY(-2px);
+}
+
+/* ================= TOOLTIP PREMIUM ================= */
+.heatmap-tooltip {
+    position: absolute;
+    bottom: calc(100% + 12px);
+    left: 50%;
+    transform: translateX(-50%) scale(0.95);
+    background: var(--bg-overlay);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--border-medium);
+    border-radius: 16px;
+    padding: 20px;
+    min-width: 200px;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: var(--shadow-xl);
+    z-index: 100;
+}
+
+.heatmap-day:hover .heatmap-tooltip {
+    opacity: 1;
+    transform: translateX(-50%) scale(1);
+}
+
+.tooltip-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border-light);
+}
+
+.tooltip-date {
+    font-weight: 600;
+    color: var(--text-primary);
+    font-size: 0.9rem;
+}
+
+.tooltip-stats {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+}
+
+.tooltip-content {
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    line-height: 1.5;
+}
+
+/* ================= NOTIFICATION STYLES ================= */
+.notification {
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    background: var(--bg-overlay);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--border-medium);
+    border-left: 4px solid #10b981;
+    border-radius: 16px;
+    padding: 20px;
+    max-width: 320px;
+    z-index: 9999;
+    animation: fadeInUp 0.4s ease;
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.notification.success {
+    border-left-color: #10b981;
+}
+
+.notification.info {
+    border-left-color: #3b82f6;
+}
+
+.notification-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: rgba(16, 185, 129, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    color: #10b981;
+    flex-shrink: 0;
+}
+
+.notification-icon.info {
+    background: rgba(59, 130, 246, 0.1);
+    color: #3b82f6;
+}
+
+.notification-body h4 {
+    font-weight: 600;
+    margin-bottom: 4px;
+    color: var(--text-primary);
+}
+
+.notification-body p {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    line-height: 1.4;
+}
+
+/* ================= RESPONSIVIDADE ================= */
+@media (max-width: 1024px) {
+    .header-content {
+        flex-direction: column;
+        gap: 32px;
+    }
+    
+    .profile-card-premium {
+        width: 100%;
+    }
+    
+    .greeting-section h1 {
+        font-size: 2.8rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .dashboard-header {
+        padding: 32px 0 48px;
+    }
+    
+    .greeting-section h1 {
+        font-size: 2.2rem;
+    }
+    
+    .kpi-grid-premium {
+        grid-template-columns: 1fr;
+    }
+    
+    .kpi-value {
+        font-size: 3rem;
+    }
+    
+    .heatmap-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 20px;
+    }
+    
+    .stats-badge {
+        width: 100%;
+        justify-content: space-between;
+    }
+    
+    .cta-actions {
+        flex-direction: column;
+    }
+    
+    .cta-btn {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+@media (max-width: 480px) {
+    .dashboard-header {
+        padding: 24px 0 40px;
+    }
+    
+    .greeting-section h1 {
+        font-size: 1.8rem;
+    }
+    
+    .kpi-card-premium {
+        padding: 24px;
+    }
+    
+    .heatmap-section-premium,
+    .day-status-premium {
+        padding: 24px;
+    }
+    
+    .status-title {
+        font-size: 1.5rem;
+    }
+    
+    .status-icon {
+        width: 56px;
+        height: 56px;
+        font-size: 1.5rem;
+    }
+}
+
+/* Suporte para notches em dispositivos móveis */
+@supports (padding: max(0px)) {
+    .dashboard-premium {
+        padding-left: max(24px, env(safe-area-inset-left));
+        padding-right: max(24px, env(safe-area-inset-right));
+    }
+}
+
+/* Suporte para scrollbar moderna */
+.heatmap-container::-webkit-scrollbar {
+    height: 8px;
+}
+
+.heatmap-container::-webkit-scrollbar-track {
+    background: var(--bg-tertiary);
+    border-radius: 4px;
+}
+
+.heatmap-container::-webkit-scrollbar-thumb {
+    background: var(--primary);
+    border-radius: 4px;
+}
+
+.heatmap-container::-webkit-scrollbar-thumb:hover {
+    background: var(--primary-light);
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-premium">
+    <!-- HEADER PREMIUM -->
+    <header class="dashboard-header">
+        <div class="header-content">
+            <div class="greeting-section">
+                <h1>Bem-vindo, {{ request.user.username }} 👋</h1>
+                <div class="greeting-subtitle">
+                    <span>Desenvolvendo hábitos extraordinários</span>
+                </div>
+                <div class="date-display">
+                    <i class="bi bi-calendar3"></i>
+                    <span>{{ today|date:"l, d F Y" }}</span>
+                </div>
+            </div>
+
+            <!-- PROFILE CARD PREMIUM -->
+            <a href="{% url 'users:profile' %}" class="profile-card-premium">
+                <div class="profile-content">
+                    <div class="profile-avatar">
+                        {{ request.user.username|first|upper }}
+                    </div>
+                    <div class="profile-info">
+                        <div class="profile-name">{{ request.user.username }}</div>
+                        <div class="profile-status">
+                            <div class="status-indicator"></div>
+                            <span>Online • Nível {{ user_level|default:"1" }}</span>
+                        </div>
+                    </div>
+                    <i class="bi bi-chevron-right" style="color: var(--text-tertiary);"></i>
+                </div>
+                <div class="profile-action">
+                    <div class="view-profile-btn">
+                        <i class="bi bi-person-circle"></i>
+                        <span>Ver perfil completo</span>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </header>
+
+    <!-- KPI GRID PREMIUM -->
+    <section class="kpi-grid-premium">
+        <!-- Hábitos Ativos -->
+        <a href="{% url 'habit:dashboard' %}" class="kpi-card-premium">
+            <div class="kpi-label">
+                <div class="kpi-icon">
+                    <i class="bi bi-lightning-charge"></i>
+                </div>
+                <span>Hábitos Ativos</span>
+            </div>
+            <div class="kpi-value" id="habitsCount">{{ habits_count }}</div>
+            <div class="kpi-subtitle">
+                <span>Sua rotina diária</span>
+                <div class="kpi-trend trend-up">
+                    <i class="bi bi-arrow-up-right"></i>
+                    <span>+{{ habits_growth|default:"2" }}%</span>
+                </div>
+            </div>
+        </a>
+
+        <!-- Concluídos Hoje -->
+        <div class="kpi-card-premium">
+            <div class="kpi-label">
+                <div class="kpi-icon" style="background: linear-gradient(135deg, #10b981, #34d399);">
+                    <i class="bi bi-check-circle"></i>
+                </div>
+                <span>Concluídos Hoje</span>
+            </div>
+            <div class="kpi-value" id="completedCount">{{ completed_today }}</div>
+            <div class="kpi-subtitle">
+                <span>Progresso diário</span>
+                <div class="kpi-trend {% if completed_today == habits_count %}trend-up{% else %}trend-neutral{% endif %}">
+                    <i class="bi bi-{% if completed_today == habits_count %}check-lg{% else %}clock{% endif %}"></i>
+                    <span>{% if completed_today == habits_count %}100%{% else %}{{ completion_percentage|default:"75" }}%{% endif %}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pendentes -->
+        <div class="kpi-card-premium">
+            <div class="kpi-label">
+                <div class="kpi-icon" style="background: linear-gradient(135deg, #f59e0b, #fbbf24);">
+                    <i class="bi bi-clock"></i>
+                </div>
+                <span>Pendentes</span>
+            </div>
+            <div class="kpi-value" id="pendingCount">{{ pending_today }}</div>
+            <div class="kpi-subtitle">
+                <span>Foco necessário</span>
+                <div class="kpi-trend trend-neutral">
+                    <i class="bi bi-exclamation-circle"></i>
+                    <span>Atenção</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- HEATMAP PREMIUM -->
+    <section class="heatmap-section-premium">
+        <div class="heatmap-header">
+            <div>
+                <h2 class="heatmap-title">Consistência Visual</h2>
+                <p class="heatmap-subtitle">
+                    Cada quadrado representa um dia de comprometimento com seus hábitos.
+                    Quanto mais escuro, mais consistente foi o dia.
+                </p>
+            </div>
+            <div class="stats-badge">
+                <div class="stat-item">
+                    <span class="stat-value" id="streakCount">{{ current_streak|default:"0" }}</span>
+                    <span class="stat-label">Sequência Atual</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value" id="bestStreak">{{ best_streak|default:"0" }}</span>
+                    <span class="stat-label">Melhor Sequência</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="heatmap-container">
+            <div class="heatmap-grid">
+                {% for week in heatmap %}
+                <div class="heatmap-week">
+                    {% for day in week %}
+                    <div class="heatmap-day lvl-{{ day.level }} {% if day.is_today %}today{% endif %}"
+                         data-date="{{ day.date|date:'Y-m-d' }}"
+                         data-percent="{{ day.percent }}"
+                         data-count="{{ day.count }}">
+                        {% if day.date %}
+                        <div class="heatmap-tooltip">
+                            <div class="tooltip-header">
+                                <span class="tooltip-date">{{ day.date|date:"d/m/Y" }}</span>
+                                <span class="tooltip-stats">
+                                    {% if day.count > 0 %}
+                                    {{ day.count }} hábito{{ day.count|pluralize }}
+                                    {% else %}
+                                    Sem registro
+                                    {% endif %}
+                                </span>
+                            </div>
+                            <div class="tooltip-content">
+                                {% if day.percent > 0 %}
+                                <p>🎯 {{ day.percent }}% dos hábitos concluídos</p>
+                                <p style="margin-top: 4px; color: var(--primary-light);">
+                                    <i class="bi bi-fire"></i> Mantendo a sequência!
+                                </p>
+                                {% else %}
+                                <p>📝 Dia de descanso ou outras prioridades</p>
+                                <p style="margin-top: 4px; color: var(--text-tertiary);">
+                                    Foco renovado amanhã!
+                                </p>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="heatmap-legend">
+            <span class="legend-label">Intensidade</span>
+            <div class="legend-scale">
+                <div class="heatmap-day lvl-1"></div>
+                <div class="heatmap-day lvl-2"></div>
+                <div class="heatmap-day lvl-3"></div>
+                <div class="heatmap-day lvl-4"></div>
+                <div class="heatmap-day lvl-5"></div>
+            </div>
+            <span class="legend-label">Atividade</span>
+        </div>
+    </section>
+
+    <!-- DAY STATUS PREMIUM -->
+    <section class="day-status-premium">
+        <div class="status-content">
+            {% if pending_today == 0 %}
+            <div class="status-icon">
+                <i class="bi bi-trophy"></i>
+            </div>
+            <h3 class="status-title">Dia Concluído! 🎉</h3>
+            <p class="status-message">
+                Você completou todos os <span class="highlight">{{ habits_count }}</span> hábitos de hoje.
+                Grandes conquistas são feitas de pequenas ações repetidas diariamente.
+                <strong>Continue essa sequência extraordinária!</strong>
+            </p>
+            <div class="cta-actions">
+                <a href="{% url 'habit:create' %}" class="cta-btn cta-btn-primary">
+                    <i class="bi bi-plus-circle"></i>
+                    Adicionar Novo Hábito
+                </a>
+                <a href="{% url 'habit:analytics' %}" class="cta-btn cta-btn-secondary">
+                    <i class="bi bi-graph-up"></i>
+                    Ver Estatísticas
+                </a>
+            </div>
+            {% else %}
+            <div class="status-icon">
+                <i class="bi bi-bullseye"></i>
+            </div>
+            <h3 class="status-title">Foco Diário</h3>
+            <p class="status-message">
+                Ainda restam <span class="highlight">{{ pending_today }}</span> hábito{{ pending_today|pluralize }} para hoje.
+                Você já completou <span class="highlight">{{ completed_today }}</span> de <span class="highlight">{{ habits_count }}</span>.
+                <strong>Consistência é mais importante que perfeição!</strong>
+            </p>
+            <div class="cta-actions">
+                <a href="{% url 'habit:dashboard' %}" class="cta-btn cta-btn-primary">
+                    <i class="bi bi-check-circle"></i>
+                    Completar Hábitos
+                </a>
+                <a href="{% url 'habit:create' %}" class="cta-btn cta-btn-secondary">
+                    <i class="bi bi-eye"></i>
+                    Ver Progresso
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // ================= ANIMAÇÃO DE CONTADORES =================
+    function animateCounter(elementId, targetValue, duration = 1500) {
+        const element = document.getElementById(elementId);
+        if (!element) return;
+        
+        const currentValue = parseInt(element.textContent) || 0;
+        if (currentValue === targetValue) return;
+        
+        const increment = targetValue > currentValue ? 1 : -1;
+        let current = currentValue;
+        const stepTime = Math.abs(Math.floor(duration / (targetValue - currentValue)));
+        
+        const timer = setInterval(function() {
+            current += increment;
+            element.textContent = current;
+            
+            if (current === targetValue) {
+                clearInterval(timer);
+                // Efeito de pulso ao finalizar
+                element.style.animation = 'pulse 0.3s ease';
+                setTimeout(() => {
+                    element.style.animation = '';
+                }, 300);
+            }
+        }, stepTime);
+    }
+    
+    // Iniciar animações com delay
+    setTimeout(() => {
+        const habitsCount = parseInt('{{ habits_count|default:0 }}') || 0;
+        const completedCount = parseInt('{{ completed_today|default:0 }}') || 0;
+        const pendingCount = parseInt('{{ pending_today|default:0 }}') || 0;
+        const streakCount = parseInt('{{ current_streak|default:0 }}') || 0;
+        const bestStreak = parseInt('{{ best_streak|default:0 }}') || 0;
+        
+        animateCounter('habitsCount', habitsCount);
+        animateCounter('completedCount', completedCount);
+        animateCounter('pendingCount', pendingCount);
+        animateCounter('streakCount', streakCount);
+        animateCounter('bestStreak', bestStreak);
+    }, 500);
+    
+    // ================= INTERAÇÕES DO HEATMAP =================
+    document.querySelectorAll('.heatmap-day').forEach(day => {
+        day.addEventListener('mouseenter', function() {
+            // Destacar todos os dias do mesmo nível
+            const level = this.classList[1];
+            document.querySelectorAll('.' + level).forEach(d => {
+                d.style.transform = 'scale(1.1)';
+                d.style.zIndex = '5';
+            });
+        });
+        
+        day.addEventListener('mouseleave', function() {
+            // Resetar transformações
+            document.querySelectorAll('.heatmap-day').forEach(d => {
+                d.style.transform = '';
+                d.style.zIndex = '';
+            });
+        });
+    });
+    
+    // ================= ANIMAÇÃO DE CARREGAMENTO =================
+    const cards = document.querySelectorAll('.kpi-card-premium');
+    cards.forEach((card, index) => {
+        card.style.animationDelay = (index * 0.1) + 's';
+    });
+    
+    // ================= UPDATE DINÂMICO DO TEMPO =================
+    function updateTime() {
+        const now = new Date();
+        const options = { 
+            weekday: 'long', 
+            year: 'numeric', 
+            month: 'long', 
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+        };
+        const timeElement = document.querySelector('.date-display span');
+        if (timeElement) {
+            timeElement.textContent = now.toLocaleDateString('pt-BR', options);
+        }
+    }
+    
+    // Atualizar a cada minuto
+    updateTime();
+    setInterval(updateTime, 60000);
+    
+    // ================= EFEITO DE GLASSMORPHISM DINÂMICO =================
+    document.querySelectorAll('.kpi-card-premium, .profile-card-premium').forEach(card => {
+        card.addEventListener('mousemove', function(e) {
+            const rect = this.getBoundingClientRect();
+            const x = ((e.clientX - rect.left) / rect.width) * 100;
+            const y = ((e.clientY - rect.top) / rect.height) * 100;
+            
+            this.style.setProperty('--mouse-x', x + '%');
+            this.style.setProperty('--mouse-y', y + '%');
+        });
+    });
+    
+    // ================= NOTIFICAÇÃO DE PROGRESSO =================
+    function showProgressNotification() {
+        const pendingToday = parseInt('{{ pending_today|default:0 }}') || 0;
+        const habitsCount = parseInt('{{ habits_count|default:1 }}') || 1;
+        
+        if (pendingToday === 0) {
+            // Notificação de sucesso
+            createNotification('🎉 Dia Concluído!', 'Você completou todos os hábitos de hoje. Incrível trabalho!', 'success');
+        } else if (pendingToday < habitsCount / 2) {
+            // Notificação de incentivo
+            createNotification('🚀 Quase lá!', 'Você já completou mais da metade dos hábitos. Continue assim!', 'info');
+        }
+    }
+    
+    // Mostrar notificação após 2 segundos
+    setTimeout(showProgressNotification, 2000);
+    
+    function createNotification(title, message, type) {
+        const notification = document.createElement('div');
+        notification.className = 'notification ' + type;
+        notification.innerHTML = `
+            <div class="notification-icon ${type}">
+                <i class="bi bi-${type === 'success' ? 'check-circle' : 'info-circle'}"></i>
+            </div>
+            <div class="notification-body">
+                <h4>${title}</h4>
+                <p>${message}</p>
+            </div>
+        `;
+        
+        // Adicionar estilos
+        notification.style.cssText = `
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            background: var(--bg-overlay);
+            backdrop-filter: var(--glass-blur);
+            border: 1px solid var(--border-medium);
+            border-left: 4px solid ${type === 'success' ? '#10b981' : '#3b82f6'};
+            border-radius: 16px;
+            padding: 20px;
+            max-width: 320px;
+            z-index: 9999;
+            animation: fadeInUp 0.4s ease;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        `;
+        
+        document.body.appendChild(notification);
+        
+        // Auto-remover após 5 segundos
+        setTimeout(() => {
+            notification.style.animation = 'fadeInUp 0.4s ease reverse';
+            setTimeout(() => notification.remove(), 400);
+        }, 5000);
+    }
+    
+    // ================= RESPONSIVIDADE DINÂMICA =================
+    function updateLayout() {
+        const heatmapGrid = document.querySelector('.heatmap-grid');
+        if (heatmapGrid && window.innerWidth < 768) {
+            const daySize = Math.min(12, Math.floor(window.innerWidth / 40));
+            document.querySelectorAll('.heatmap-day').forEach(day => {
+                day.style.width = daySize + 'px';
+                day.style.height = daySize + 'px';
+            });
+        }
+    }
+    
+    updateLayout();
+    window.addEventListener('resize', updateLayout);
+    
+    // ================= SISTEMA DE THEME PREFERENCE =================
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    if (!prefersDark) {
+        // Se o usuário prefere tema claro, ajustar variáveis
+        document.documentElement.style.setProperty('--bg-primary', '#f8fafc');
+        document.documentElement.style.setProperty('--bg-secondary', '#f1f5f9');
+        document.documentElement.style.setProperty('--text-primary', '#0f172a');
+        document.documentElement.style.setProperty('--text-secondary', '#475569');
+    }
+    
+    // ================= TIPO DE ANIMAÇÃO =================
+    function typeWriterEffect(element, text, speed = 50) {
+        element.innerHTML = '';
+        let i = 0;
+        
+        function type() {
+            if (i < text.length) {
+                element.innerHTML += text.charAt(i);
+                i++;
+                setTimeout(type, speed);
+            }
+        }
+        
+        type();
+    }
+    
+    // Aplicar efeito de digitação no título principal se existir
+    const mainTitle = document.querySelector('.greeting-section h1');
+    if (mainTitle) {
+        const originalText = mainTitle.textContent;
+        mainTitle.textContent = '';
+        setTimeout(() => {
+            typeWriterEffect(mainTitle, originalText, 30);
+        }, 1000);
+    }
+});
+</script>
+{% endblock %}

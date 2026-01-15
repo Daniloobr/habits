@@ -1,0 +1,22 @@
+<div class="card habit-card"
+     data-habit-id="{{ habit.id }}">
+
+    <div>
+        <h4 style="margin-bottom:4px;">
+            {{ habit.name }}
+        </h4>
+
+        <p class="subtitle">
+            {{ habit.active_days_display }}
+        </p>
+    </div>
+
+    <button
+        hx-post="{% url 'habit:toggle' habit.id %}"
+        hx-swap="none"
+        class="btn btn-primary"
+        style="margin-top:18px;"
+    >
+        Concluir hoje
+    </button>
+</div>

@@ -1,0 +1,8 @@
+<div class="heatmap">
+    {% for day in days %}
+        <div
+            class="heatmap-day lvl-{{ day.level }}"
+            title="{{ day.date }} · {{ day.percent }}%"
+        ></div>
+    {% endfor %}
+</div>
